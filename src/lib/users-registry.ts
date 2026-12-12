@@ -13,19 +13,18 @@ export interface AppUser {
   /** Para cargo personalizado, qual deles. */
   customRoleId?: string;
   driverId?: string;
-  /** Vazio = sem senha (entra com qualquer uma, estilo demo). */
+  /** Vazio = sem senha (entra com qualquer uma). */
   password?: string;
   active: boolean;
 }
 
+/** Conta mestre da empresa: acesso total, não pode ser apagada nem desativada. */
+export const MASTER_EMAIL = 'nazilaia38@gmail.com';
+
 const KEY = 'fleet.users.v1';
 
 const DEMO_SEED: AppUser[] = [
-  { id: 'u-admin', name: 'Dono da Plataforma', email: 'admin@fleet.local', role: 'superadmin', active: true },
-  { id: 'u-gerente', name: 'Gerente de Frota', email: 'gerente@fleet.local', role: 'gerente', companyId: 'local', active: true },
-  { id: 'u-motorista', name: 'Carlos Silva', email: 'motorista@fleet.local', role: 'motorista', companyId: 'local', driverId: 'd-1', active: true },
-  { id: 'u-financeiro', name: 'Financeiro', email: 'financeiro@fleet.local', role: 'financeiro', companyId: 'local', active: true },
-  { id: 'u-manutencao', name: 'Manutenção', email: 'manutencao@fleet.local', role: 'manutencao', companyId: 'local', active: true },
+  { id: 'u-master', name: 'Master', email: MASTER_EMAIL, role: 'admin', companyId: 'local', active: true },
 ];
 
 export function loadUsers(): AppUser[] {
@@ -37,7 +36,13 @@ export function loadUsers(): AppUser[] {
       return [...DEMO_SEED];
     }
     const arr = JSON.parse(raw) as AppUser[];
-    return Array.isArray(arr) ? arr : [...DEMO_SEED];
+    const list = Array.isArray(arr) ? arr : [...DEMO_SEED];
+    // Garante o acesso master em bases antigas (sem ele ninguém administraria o app).
+    if (!list.some((u) => u.email.toLowerCase() === MASTER_EMAIL)) {
+      list.push({ id: 'u-master', name: 'Master', email: MASTER_EMAIL, role: 'admin', companyId: 'local', active: true });
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* ignore */ }
+    }
+    return list;
   } catch {
     return [...DEMO_SEED];
   }

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { findUserByEmail } from './users-registry';
+import { MASTER_EMAIL, findUserByEmail } from './users-registry';
 
 describe('cadastro de usuários (modo local)', () => {
-  it('encontra os acessos demo iniciais', () => {
-    expect(findUserByEmail('admin@fleet.local')?.role).toBe('superadmin');
-    expect(findUserByEmail('MOTORISTA@FLEET.LOCAL')?.driverId).toBe('d-1');
+  it('traz a conta master com acesso total', () => {
+    expect(findUserByEmail(MASTER_EMAIL)?.role).toBe('admin');
+    expect(findUserByEmail('NAZILAIA38@GMAIL.COM')?.email).toBe(MASTER_EMAIL);
   });
   it('ignora e-mail desconhecido', () => {
     expect(findUserByEmail('ninguem@fleet.local')).toBeUndefined();

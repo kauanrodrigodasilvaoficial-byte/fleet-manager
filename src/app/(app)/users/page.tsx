@@ -5,7 +5,7 @@ import { useFleet } from '@/lib/store-local';
 import type { ModuleKey, PermissionAction, Permissions, Role } from '@/lib/permissions';
 import { getRolePermissions, loadCustomRoles, loadOverrides, resetOverrides, saveCustomRoles, saveOverrides, type CustomRoleDef, type RoleMatrix } from '@/lib/permissions-store';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
-import { findUserByEmail, loadUsers, removeUser, upsertUser, type AppUser } from '@/lib/users-registry';
+import { MASTER_EMAIL, findUserByEmail, loadUsers, removeUser, upsertUser, type AppUser } from '@/lib/users-registry';
 
 const BUILT_IN: { id: string; label: string }[] = [
   { id: 'admin', label: 'Administrador' },
@@ -210,7 +210,7 @@ export default function Users() {
             {visibleUsers.filter((u) => (u.customRoleId ?? u.role) === accTab).map((u) => (
               <li key={u.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/[0.03] p-2">
                 <span className="flex-1"><b>{u.name}</b> · <span className="font-mono text-xs">{u.email}</span> · <span className="badge bg-white/10">{u.role === 'custom' ? (customs.find((c) => c.id === u.customRoleId)?.label ?? 'personalizado') : u.role}</span> {!u.active && <span className="badge bg-red-500/20 text-red-300">inativo</span>}</span>
-                <button className="btn-ghost px-2 py-1 text-xs" onClick={() => { upsertUser({ ...u, active: !u.active }); setUsers(loadUsers()); }}>{u.active ? 'Desativar' : 'Ativar'}</button>
+                {u.email.toLowerCase() === MASTER_EMAIL.toLowerCase() ? <span className="badge bg-brand-600/20 text-white">mestre</span> : <button className="btn-ghost px-2 py-1 text-xs" onClick={() => { upsertUser({ ...u, active: !u.active }); setUsers(loadUsers()); }}>{u.active ? 'Desativar' : 'Ativar'}</button>}
                 <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setPwFor(u.id)}>🔑 Senha</button>
                 <button className="btn-ghost px-2 py-1 text-xs !border-red-500/40 text-red-300" onClick={() => setDelUserId(u.id)}>🗑</button>
               </li>
@@ -294,7 +294,7 @@ export default function Users() {
         onConfirm={() => {
           if (delUserId) {
             const u = visibleUsers.find((x) => x.id === delUserId);
-            if (u && u.email !== session?.email) {
+            if (u && u.email !== session?.email && u.email.toLowerCase() !== MASTER_EMAIL.toLowerCase()) {
               removeUser(delUserId);
               setUsers(loadUsers());
             }

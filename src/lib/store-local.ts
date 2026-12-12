@@ -52,42 +52,23 @@ const FIXED_SEED: Record<string, string> = { 'v-1': 'd-1', 'v-2': 'd-2' };
 
 const SEED: Pick<FleetState, 'vehicles' | 'drivers' | 'trips' | 'fuelings' | 'maintenances' | 'tires' | 'fines' | 'docs' | 'expenses' | 'washes' | 'depots'> = {
   vehicles: [
-    { id: 'v-1', plate: 'ABC1D23', brand: 'Volvo', model: 'FH 540', manufacture_year: 2022, color: 'Azul', vehicle_type: 'Cavalo', fuel_type: 'Diesel S10', odometer_km: 184520, status: 'em_viagem', responsible_driver_id: 'd-1' },
-    { id: 'v-2', plate: 'DEF2E45', brand: 'Scania', model: 'R450', manufacture_year: 2021, color: 'Branca', vehicle_type: 'Cavalo', fuel_type: 'Diesel S10', odometer_km: 231000, status: 'disponivel', responsible_driver_id: 'd-2' },
-    { id: 'v-3', plate: 'GHI3F67', brand: 'Mercedes', model: 'Actros 2651', manufacture_year: 2023, color: 'Grafite', vehicle_type: 'Cavalo', fuel_type: 'Diesel S10', odometer_km: 96500, status: 'em_manutencao', responsible_driver_id: null },
-    { id: 'c-1', plate: 'XYZ1A23', brand: 'Librelato', model: 'SR CA Graneleira', manufacture_year: 2021, color: 'Branca', vehicle_type: 'Carreta', fuel_type: '', odometer_km: 120000, status: 'disponivel', responsible_driver_id: null },
-    { id: 'c-2', plate: 'QWE2B34', brand: 'Randon', model: 'SR Baú Sider', manufacture_year: 2022, color: 'Azul', vehicle_type: 'Carreta', fuel_type: '', odometer_km: 80000, status: 'disponivel', responsible_driver_id: null },
   ],
   drivers: [
-    { id: 'd-1', full_name: 'Carlos Silva', phone: '(11) 99999-0001', cnh_category: 'E', cnh_expires_at: '2026-03-10', status: 'ativo' },
-    { id: 'd-2', full_name: 'Ana Souza', phone: '(11) 99999-0002', cnh_category: 'D', cnh_expires_at: '2027-01-20', status: 'ativo' },
-    { id: 'd-3', full_name: 'João Pereira', phone: '(11) 99999-0003', cnh_category: 'E', cnh_expires_at: '2025-12-25', status: 'afastado' },
   ],
   trips: [
-    // Datas fixas no seed (nunca new Date()): evita divergência entre SSR e cliente (erro de hidratação).
-    { id: 't-1', destination: 'São Paulo → Santos', purpose: 'Entrega', vehicle_id: 'v-1', trailer_id: 'c-1', driver_id: 'd-1', starts_at: '2026-12-11T08:00:00.000Z', status: 'em_andamento', budget_limit: 1500 },
-    { id: 't-2', destination: 'São Paulo → Campinas', purpose: 'Coleta', vehicle_id: 'v-2', trailer_id: null, driver_id: 'd-2', starts_at: '2026-12-12T08:00:00.000Z', status: 'aguardando_aprovacao', budget_limit: 800 },
   ],
   fuelings: [
-    { id: 'f-1', vehicle_id: 'v-1', fuel_type: 'Diesel S10', liters: 320, total_value: 1984, price_per_liter: 6.2, odometer_km: 184000, fueled_at: '2026-12-09T10:00:00.000Z', station: 'Posto BR-116' },
-    { id: 'f-2', vehicle_id: 'v-1', fuel_type: 'Diesel S10', liters: 310, total_value: 1953, price_per_liter: 6.3, odometer_km: 184520, fueled_at: '2026-12-11T10:00:00.000Z', station: 'Posto Ipiranga' },
-    { id: 'f-3', vehicle_id: 'v-1', fuel_type: 'Arla 32', liters: 20, total_value: 110, price_per_liter: 5.5, odometer_km: 184520, fueled_at: '2026-12-11T10:30:00.000Z', station: 'Posto Ipiranga' },
   ],
   maintenances: [
-    { id: 'm-1', vehicle_id: 'v-3', service_type: 'Troca de óleo + filtros', kind: 'preventiva', total_value: 1850, serviced_at: '2026-12-10', status: 'em_andamento' },
   ],
   tires: [
-    { id: 'p-1', code: 'PN-001', brand: 'Michelin', position: 'Dianteiro ESQ', wear_pct: 35, status: 'em_uso', vehicle_id: 'v-1' },
-    { id: 'p-2', code: 'PN-002', brand: 'Pirelli', position: 'Dianteiro DIR', wear_pct: 82, status: 'em_uso', vehicle_id: 'v-2' },
   ],
-  fines: [{ id: 'mu-1', vehicle_id: 'v-2', driver_id: 'd-2', infraction_code: '745-50', amount: 130.16, status: 'pendente', due_at: '2026-01-15' }],
-  docs: [{ id: 'doc-1', title: 'CRLV ABC1D23', kind: 'CRLV', expires_at: '2026-03-31' }],
-  depots: [
-    { id: 'dep-1', name: 'CD São Paulo', address: 'Rod. Anhanguera, km 25', lat: -23.45, lng: -46.72, radius_m: 500 },
-    { id: 'dep-2', name: 'CD Santos', address: 'Av. Portuária, 1000', lat: -23.96, lng: -46.33, radius_m: 500 },
+  fines: [
   ],
-  expenses: [{ id: 'e-1', trip_id: 't-1', category: 'pedagio', amount: 186.4, spent_at: '2026-12-11', status: 'pendente', description: 'Pedágios Anchieta' }],
-  washes: [{ id: 'w-1', vehicle_id: 'v-2', washed_at: '2026-12-11', provider: 'Lava Rápido Central', amount: 180 }],
+  docs: [],
+  expenses: [],
+  washes: [],
+  depots: [],
 };
 
 function ensureShape(vehicles: Vehicle[]): Vehicle[] {
