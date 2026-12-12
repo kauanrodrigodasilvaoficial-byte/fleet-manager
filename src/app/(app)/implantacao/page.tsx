@@ -42,11 +42,11 @@ export default function Implantacao() {
 
   useEffect(() => {
     const c = getCompany();
-    setCompanyForm({ name: c.name === 'Transportadora Modelo' ? '' : c.name, cnpj: c.cnpj });
+    setCompanyForm({ name: c.name === 'RIGOR' ? '' : c.name, cnpj: c.cnpj });
   }, []);
 
   const done = useMemo(() => ({
-    company: getCompany().name !== 'Transportadora Modelo',
+    company: getCompany().name !== 'RIGOR',
     vehicles: s.vehicles.length > 0,
     drivers: s.drivers.length > 0,
     depots: s.depots.length > 0,

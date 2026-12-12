@@ -9,7 +9,7 @@ export interface CompanyProfile {
 const KEY = 'fleet.companies.v1';
 export const SEED_COMPANY_ID = 'local';
 
-export const COMPANY_NAME = process.env.NEXT_PUBLIC_COMPANY_NAME ?? 'Transportadora Modelo';
+export const COMPANY_NAME = process.env.NEXT_PUBLIC_COMPANY_NAME ?? 'RIGOR';
 
 const SEED: CompanyProfile[] = [{ id: SEED_COMPANY_ID, name: COMPANY_NAME, cnpj: '' }];
 
