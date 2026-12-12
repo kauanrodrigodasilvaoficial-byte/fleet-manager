@@ -104,7 +104,7 @@ export default function Trips() {
     const drv = s.drivers.find((d) => d.id === sheet.driver_id);
     const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [
-      'PLANILHA DA VIAGEM — Fleet Manager',
+      'PLANILHA DA VIAGEM — VIGOR',
       `Destino;${sheet.destination}`,
       `Origem;${sheet.origin ?? '—'}`,
       `Cavalo;${veh ? `${veh.plate} ${veh.brand} ${veh.model}` : '—'}`,

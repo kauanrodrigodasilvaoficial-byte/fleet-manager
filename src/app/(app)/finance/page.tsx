@@ -71,7 +71,7 @@ export default function Finance() {
     const company = getCompany();
     downloadPdf({
       fileName: `financeiro-${days}d-${new Date().toISOString().slice(0, 10)}`,
-      title: `Fleet Manager — Financeiro (${company.name})`,
+      title: `VIGOR — Financeiro (${company.name})`,
       meta: [`${company.name}${company.cnpj ? ` · CNPJ ${company.cnpj}` : ''}`, `Período: últimos ${days} dias · Gerado em ${new Date().toLocaleString('pt-BR')}`],
       head: ['Placa', 'Modelo', 'Total', 'R$/km'],
       body: byVehicle.map((r) => [r.plate, r.model, BRL(r.total), r.km ? (r.total / r.km).toFixed(3) : '—']),

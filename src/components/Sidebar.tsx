@@ -72,7 +72,7 @@ export function Sidebar() {
         <div className="flex items-center gap-3 border-b border-white/10 p-4">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-xl font-bold">F</div>
           <div className="min-w-0">
-            <div className="truncate font-bold">Fleet Manager</div>
+            <div className="truncate font-bold">VIGOR</div>
             <div className="truncate text-xs text-slate-400">{session?.company ?? '—'}</div>
           </div>
           <button className="ml-auto hidden shrink-0 px-2 py-2 text-slate-400 lg:block" onClick={() => setOpen(false)} title="Recolher">⟨</button>

@@ -48,7 +48,7 @@ export default function Reports() {
   function exportPdf() {
     downloadPdf({
       fileName: `relatorio-frota-${new Date().toISOString().slice(0, 10)}`,
-      title: `Fleet Manager — Custo por veículo (${company.name})`,
+      title: `VIGOR — Custo por veículo (${company.name})`,
       meta,
       head: ['Placa', 'Modelo', 'Total', 'R$/km'],
       body: costByVehicle.map((r) => [r.placa, r.modelo, BRL(r.total), r.custo_por_km.toFixed(3)]),

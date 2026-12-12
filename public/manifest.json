@@ -1,6 +1,6 @@
 {
-  "name": "Fleet Manager",
-  "short_name": "Fleet",
+  "name": "VIGOR",
+  "short_name": "VIGOR",
   "description": "Gestão profissional de frotas",
   "start_url": "/dashboard",
   "display": "standalone",

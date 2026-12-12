@@ -11,7 +11,7 @@ function Form() {
   const [err, setErr] = useState('');
   return (
     <div className="mx-4 mt-10 max-w-md card sm:mx-auto lg:mt-24">
-      <div className="mb-1 text-2xl font-bold">Fleet Manager</div>
+      <div className="mb-1 text-2xl font-bold">VIGOR</div>
       <p className="mb-4 text-sm text-slate-400">Acesso demo por perfil (Supabase Auth em produção — ver docs).</p>
       <label className="mb-2 block text-xs text-slate-400">E-mail do perfil</label>
       <input className="input mb-3" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@fleet.local" />

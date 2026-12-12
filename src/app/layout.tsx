@@ -2,10 +2,10 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Fleet Manager',
+  title: 'VIGOR',
   description: 'Gestão profissional de frotas — PWA offline-first multiempresa',
   manifest: '/manifest.json',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'Fleet Manager' },
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'VIGOR' },
 };
 
 export const viewport: Viewport = {
