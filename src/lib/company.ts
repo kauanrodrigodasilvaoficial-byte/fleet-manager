@@ -28,6 +28,22 @@ export function loadCompanies(): CompanyProfile[] {
   }
 }
 
+/** Troca o nome padrão antigo ("Transportadora Modelo") por RIGOR em bases locais já criadas. */
+function migrateLegacyName(list: CompanyProfile[]): CompanyProfile[] {
+  let changed = false;
+  const out = list.map((c) => {
+    if (c.name === 'Transportadora Modelo') {
+      changed = true;
+      return { ...c, name: COMPANY_NAME };
+    }
+    return c;
+  });
+  if (changed) {
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+  }
+  return out;
+}
+
 export function saveCompanies(list: CompanyProfile[]): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(list));
