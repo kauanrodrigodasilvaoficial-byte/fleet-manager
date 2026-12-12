@@ -13,6 +13,7 @@ export default function Vehicles() {
   const { session } = useSession();
   useEffect(() => s.hydrate(), [s]);
   const [form, setForm] = useState({ plate: '', brand: '', model: '', odometer_km: '0', fuel_type: 'Diesel S10', vehicle_type: 'Cavalo', status: 'disponivel', responsible_driver_id: '' });
+  const [showForm, setShowForm] = useState(false);
   const [delId, setDelId] = useState<string | null>(null);
 
   // Motorista não altera cadastro: somente leitura.
@@ -21,9 +22,12 @@ export default function Vehicles() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Veículos</h1>
-      {!readOnly && (
+      {!readOnly && !showForm && (
+        <button className="btn-ghost w-full text-sm opacity-70 sm:w-auto" onClick={() => setShowForm(true)}>＋ Adicionar veículo / carreta</button>
+      )}
+      {!readOnly && showForm && (
         <div className="card">
-          <div className="mb-2 font-semibold">Novo veículo / carreta (motorista fixo só no cavalo)</div>
+          <div className="mb-2 flex items-center gap-2 font-semibold"><span className="flex-1">Novo veículo / carreta (motorista fixo só no cavalo)</span><button className="btn-ghost px-2 py-1 text-xs" onClick={() => setShowForm(false)} title="Fechar">✕</button></div>
           <div className="grid gap-2 md:grid-cols-4">
             <input className="input" placeholder="Placa" value={form.plate} onChange={(e) => setForm({ ...form, plate: e.target.value })} />
             <input className="input" placeholder="Marca" value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} />
@@ -49,6 +53,7 @@ export default function Vehicles() {
               s.add('vehicles', row);
               await save('vehicles', { ...row, company_id: 'local' });
               setForm({ plate: '', brand: '', model: '', odometer_km: '0', fuel_type: 'Diesel S10', vehicle_type: 'Cavalo', status: 'disponivel', responsible_driver_id: '' });
+            setShowForm(false);
             }}
           >
             Salvar veículo
