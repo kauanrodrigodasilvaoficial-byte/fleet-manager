@@ -1,9 +1,0 @@
-User-agent: *
-Allow: /jogo
-Allow: /sobre
-Allow: /privacidade
-Allow: /contato
-Disallow: /dashboard
-Disallow: /api/
-
-Sitemap: https://SEU-LINK.vercel.app/sitemap.xml

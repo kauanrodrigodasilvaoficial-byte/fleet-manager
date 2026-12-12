@@ -22,7 +22,7 @@ export function loadCompanies(): CompanyProfile[] {
       return [...SEED];
     }
     const arr = JSON.parse(raw) as CompanyProfile[];
-    return Array.isArray(arr) && arr.length ? arr : [...SEED];
+    return Array.isArray(arr) && arr.length ? migrateLegacyName(arr) : [...SEED];
   } catch {
     return [...SEED];
   }
