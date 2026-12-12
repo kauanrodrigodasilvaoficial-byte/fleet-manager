@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+@layer base {
+  html, body {
+    @apply bg-graphite-950 text-slate-100 antialiased;
+    /* clip (não hidden) preserva o header sticky e elimina scroll horizontal fantasma */
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* iOS dá zoom automático em inputs com fonte < 16px — trava em 16px no mobile */
+  @media (max-width: 1023px) {
+    .input, select, textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.card { @apply rounded-2xl border border-white/10 bg-graphite-900 p-3 shadow-xl sm:p-4; }
+.input { @apply w-full rounded-xl border border-white/10 bg-graphite-800 px-3 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 outline-none focus:border-brand-500; }
+.btn { @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[0.98]; }
+.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-500; }
+.btn-ghost { @apply btn border border-white/10 bg-white/5 text-slate-200 active:bg-white/15 hover:bg-white/10; }
+/* Tabelas de dados rolam horizontalmente dentro do card em vez de esmagar o conteúdo */
+.table { @apply w-full text-sm; }
+.table th { @apply whitespace-nowrap px-3 py-2 text-left text-xs uppercase tracking-wider text-slate-400; }
+.table td { @apply whitespace-nowrap border-t border-white/5 px-3 py-2.5; }
+.badge { @apply inline-flex max-w-full items-center overflow-hidden text-ellipsis whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium; }
+
+/* Impressão da planilha da viagem: esconde navegação e controles */
+@media print {
+  aside, header, .no-print { display: none !important; }
+  body { background: #fff; color: #000; }
+  .card { box-shadow: none; border: 1px solid #ccc; background: #fff; color: #000; }
+  .table th, .table td { color: #000; border-color: #ccc; }
+  main { padding: 0 !important; }
+}

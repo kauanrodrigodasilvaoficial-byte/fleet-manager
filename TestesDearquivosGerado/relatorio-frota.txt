@@ -1,0 +1,7 @@
+FLEET MANAGER — 11/12/2026, 23:35:09
+
+ABC1D23 | Volvo FH 540 | total R$ 4233.40 | R$/km 0.023
+DEF2E45 | Scania R450 | total R$ 0.00 | R$/km 0.000
+GHI3F67 | Mercedes Actros 2651 | total R$ 1850.00 | R$/km 0.019
+XYZ1A23 | Librelato SR CA Graneleira | total R$ 0.00 | R$/km 0.000
+QWE2B34 | Randon SR Baú Sider | total R$ 0.00 | R$/km 0.000
