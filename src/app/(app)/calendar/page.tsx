@@ -1,6 +1,9 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useFleet } from '@/lib/store-local';
+
+type CalItem = { label: string; href: string };
 
 export default function CalendarPage() {
   const s = useFleet();
@@ -11,14 +14,14 @@ export default function CalendarPage() {
     const [y, m] = month.split('-').map(Number);
     const first = new Date(y, m - 1, 1);
     const total = new Date(y, m, 0).getDate();
-    const out: { date: string; items: string[] }[] = [];
+    const out: { date: string; items: CalItem[] }[] = [];
     for (let d = 1; d <= total; d++) {
       const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-      const items: string[] = [];
-      for (const t of s.trips) if (t.starts_at.slice(0, 10) === iso) items.push(`🗺️ ${t.destination} (${t.status})`);
-      for (const mnt of s.maintenances) if (mnt.serviced_at === iso) items.push(`🔧 ${mnt.service_type}`);
-      for (const w of s.washes) if (w.washed_at === iso) items.push(`🧼 Lavagem ${s.vehicles.find((v) => v.id === w.vehicle_id)?.plate ?? ''}`);
-      for (const doc of s.docs) if (doc.expires_at === iso) items.push(`📄 Vence: ${doc.title}`);
+      const items: CalItem[] = [];
+      for (const t of s.trips) if (t.starts_at.slice(0, 10) === iso) items.push({ label: `🗺️ ${t.destination} (${t.status})`, href: '/trips' });
+      for (const mnt of s.maintenances) if (mnt.serviced_at === iso) items.push({ label: `🔧 ${mnt.service_type}`, href: '/maintenance' });
+      for (const w of s.washes) if (w.washed_at === iso) items.push({ label: `🧼 Lavagem ${s.vehicles.find((v) => v.id === w.vehicle_id)?.plate ?? ''}`, href: '/wash' });
+      for (const doc of s.docs) if (doc.expires_at === iso) items.push({ label: `📄 Vence: ${doc.title}`, href: '/documents' });
       out.push({ date: iso, items });
     }
     void first;
@@ -36,7 +39,7 @@ export default function CalendarPage() {
         {days.map((d) => (
           <div key={d.date} className="card min-h-24">
             <div className="text-xs font-bold text-slate-300">{d.date.slice(8)}/{d.date.slice(5, 7)}</div>
-            <ul className="mt-1 space-y-1 text-xs">{d.items.map((it, i) => <li key={i}>{it}</li>)}</ul>
+            <ul className="mt-1 space-y-1 text-xs">{d.items.map((it, i) => <li key={i}><Link className="underline decoration-dotted underline-offset-2" href={it.href}>{it.label}</Link></li>)}</ul>
           </div>
         ))}
       </div>

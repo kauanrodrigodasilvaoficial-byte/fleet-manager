@@ -4,6 +4,7 @@ import { useFleet } from '@/lib/store-local';
 import { usePrefill } from '@/lib/use-prefill';
 import { useSession } from '@/lib/auth';
 import { fileToDataUrl } from '@/lib/photo';
+import { notify } from '@/lib/notify';
 
 export default function Expenses() {
   const s = useFleet();
@@ -53,6 +54,7 @@ export default function Expenses() {
           onClick={() => {
             if (!form.amount) return alert('Informe o valor.');
             s.add('expenses', { id: crypto.randomUUID(), trip_id: form.trip_id || undefined, category: form.category, amount: Number(String(form.amount).replace(',', '.')) || 0, spent_at: new Date().toISOString().slice(0, 10), status: 'pendente', description: form.description, photo_data: form.photo_data || null });
+            notify({ kind: 'expense', title: 'Nova despesa: R$ ' + (Number(String(form.amount).replace(',', '.')) || 0).toLocaleString('pt-BR'), body: (s.trips.find((t) => t.id === form.trip_id)?.destination ?? 'Sem viagem') + ' · aguardando aprovação', link: '/expenses' });
             setForm({ trip_id: '', category: 'pedagio', amount: '', description: '', photo_data: '' });
           }}
         >
@@ -73,7 +75,7 @@ export default function Expenses() {
                 {!isMotorista && (
                   <td className="flex gap-1">
                     {['aprovada', 'rejeitada', 'correcao_solicitada', 'finalizada'].map((st) => (
-                      <button key={st} className="btn-ghost px-2 py-1 text-xs" onClick={() => s.update('expenses', e.id, { status: st })}>{st}</button>
+                      <button key={st} className="btn-ghost px-2 py-1 text-xs" onClick={() => { s.update('expenses', e.id, { status: st }); notify({ kind: 'expense', title: 'Despesa ' + st + ': R$ ' + e.amount.toLocaleString('pt-BR'), link: '/expenses' }); }}>{st}</button>
                     ))}
                   </td>
                 )}

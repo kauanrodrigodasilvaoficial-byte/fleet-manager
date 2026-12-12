@@ -119,6 +119,17 @@ export default function Users() {
     setSaved(true);
   }
 
+  function applyPreset() {
+    if (!canEdit) return;
+    const base = getRolePermissions(role as Role);
+    setMatrix((m) => ({ ...m, [role]: base }));
+    const o = loadOverrides();
+    o[role] = base;
+    saveOverrides(o);
+    refreshPermissions();
+    setSaved(true);
+  }
+
   function reset() {
     resetOverrides();
     setMatrix(baseMatrix(customs));
@@ -252,6 +263,7 @@ export default function Users() {
           <span className="font-semibold">Editando: {allRoles.find((r) => r.id === role)?.label}</span>
           <span className="flex-1" />
           {isCustom(role) && canEdit && <button className="btn-ghost px-3 py-1.5 text-xs !border-red-500/40 text-red-300" onClick={() => setDelRoleId(role)}>Apagar perfil</button>}
+          <button className="btn-ghost px-3 py-1.5 text-xs" disabled={!canEdit} onClick={applyPreset} title="Volta este cargo às permissões padrão">Pré-definido</button>
           <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => previewAs(allRoles.find((r) => r.id === role)?.label ?? role, perms)}>👁 Visualizar</button>
           <button className="btn-ghost px-3 py-1.5 text-xs" disabled={!canEdit} onClick={reset}>Restaurar padrão</button>
           <button className="btn-primary px-4 py-1.5 text-xs" disabled={!canEdit} onClick={save}>Salvar{saved ? ' ✓' : ''}</button>

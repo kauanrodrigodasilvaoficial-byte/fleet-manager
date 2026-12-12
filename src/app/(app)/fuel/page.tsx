@@ -5,6 +5,7 @@ import { usePrefill } from '@/lib/use-prefill';
 import { useSession } from '@/lib/auth';
 import { fileToDataUrl } from '@/lib/photo';
 import { flagFueling, kmPerLiter } from '@/lib/business';
+import { notify } from '@/lib/notify';
 
 const FUEL_TYPES = ['Diesel S10', 'Diesel S500', 'Arla 32', 'Outro'];
 
@@ -84,7 +85,7 @@ export default function Fuel() {
             const kmL = form.fuel_type === 'Arla 32' ? null : prev ? kmPerLiter({ odometer_km: prev.odometer_km }, { odometer_km: odo, liters }) : null;
             const flag = form.fuel_type === 'Arla 32' ? null : flagFueling({ odometer_km: odo, liters, fueled_at: new Date().toISOString() }, prev ? { odometer_km: prev.odometer_km, fueled_at: prev.fueled_at } : null, kmL);
             s.add('fuelings', { id: crypto.randomUUID(), vehicle_id: form.vehicle_id, trip_id: form.trip_id || null, fuel_type: form.fuel_type, liters, price_per_liter: price, total_value: liters * price, odometer_km: odo, fueled_at: new Date().toISOString(), station: form.station, photo_data: form.photo_data || null, flag_reason: flag });
-            if (flag) alert(`Sinalizado para análise (sem acusação automática): ${flag}`);
+            if (flag) { notify({ kind: 'fuel', title: 'Abastecimento para conferir', body: String(flag), link: '/fuel' }); alert(`Sinalizado para análise (sem acusação automática): ${flag}`); }
             setForm({ vehicle_id: isMotorista ? myVehicleId : '', trip_id: '', fuel_type: 'Diesel S10', liters: '', price: '', odometer_km: '', station: '', photo_data: '' });
           }}
         >

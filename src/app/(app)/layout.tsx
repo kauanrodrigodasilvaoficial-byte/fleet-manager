@@ -4,6 +4,7 @@ import { AuthProvider, useSession } from '@/lib/auth';
 import { Sidebar } from '@/components/Sidebar';
 import { SyncBadge } from '@/components/SyncBadge';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { NotificationsBell } from '@/components/NotificationsBell';
 import { can, type ModuleKey } from '@/lib/permissions';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
@@ -87,6 +88,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 <SyncBadge />
               </div>
               <div className="ml-auto flex items-center gap-2">
+                <NotificationsBell />
                 <ThemeToggle />
               </div>
             </header>

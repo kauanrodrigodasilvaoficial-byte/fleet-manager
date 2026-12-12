@@ -11,7 +11,7 @@ export interface Driver { id: string; full_name: string; phone?: string; cnh_cat
 export interface Trip { id: string; destination: string; purpose?: string; vehicle_id?: string | null; trailer_id?: string | null; driver_id?: string | null; starts_at: string; ends_at?: string | null; status: string; budget_limit: number; odometer_start?: number; odometer_end?: number; origin?: string | null; origin_lat?: number | null; origin_lng?: number | null; dest_lat?: number | null; dest_lng?: number | null }
 export interface Depot { id: string; name: string; address?: string; lat: number; lng: number; radius_m: number }
 export interface Fueling { id: string; vehicle_id: string; trip_id?: string | null; fuel_type?: string; liters: number; total_value: number; price_per_liter: number; odometer_km: number; fueled_at: string; station?: string; photo_data?: string | null; flag_reason?: string | null }
-export interface Maintenance { id: string; vehicle_id: string; service_type: string; kind: string; total_value: number; serviced_at: string; status: string }
+export interface Maintenance { id: string; vehicle_id: string; service_type: string; kind: string; total_value: number; serviced_at: string; status: string; duration_h?: number | null }
 export interface Tire { id: string; code: string; brand?: string; position?: string; wear_pct: number; status: string; vehicle_id?: string | null }
 export interface Fine { id: string; vehicle_id?: string | null; driver_id?: string | null; infraction_code?: string; amount: number; status: string; due_at?: string }
 export interface Doc { id: string; title: string; kind: string; expires_at?: string; file_url?: string }

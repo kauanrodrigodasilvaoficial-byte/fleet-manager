@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useFleet } from '@/lib/store-local';
 import { useSession } from '@/lib/auth';
+import { notify } from '@/lib/notify';
 
 export default function Fines() {
   const s = useFleet();
@@ -31,6 +32,7 @@ export default function Fines() {
             onClick={() => {
               if (!form.amount) return alert('Informe o valor.');
               s.add('fines', { id: crypto.randomUUID(), vehicle_id: form.vehicle_id || null, infraction_code: form.infraction_code, amount: Number(String(form.amount).replace(',', '.')) || 0, status: 'pendente', due_at: form.due_at });
+              notify({ kind: 'fine', title: 'Multa registrada: R$ ' + (Number(String(form.amount).replace(',', '.')) || 0).toLocaleString('pt-BR'), body: ((s.vehicles.find((v) => v.id === form.vehicle_id)?.plate ?? '') + ' ' + (form.infraction_code || '')).trim(), link: '/fines' });
               setForm({ vehicle_id: '', infraction_code: '', amount: '', due_at: '' });
             }}
           >

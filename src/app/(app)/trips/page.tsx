@@ -7,6 +7,7 @@ import { useSession } from '@/lib/auth';
 import { getCompany } from '@/lib/company';
 import { BRL, downloadPdf, downloadXlsx } from '@/lib/exports';
 import { hasSchedulingConflict } from '@/lib/business';
+import { notify } from '@/lib/notify';
 
 const money = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -61,6 +62,8 @@ export default function Trips() {
   const sheetArla = sheetFuel.filter((f) => (f.fuel_type ?? '') === 'Arla 32').reduce((a, b) => a + b.total_value, 0);
   const sheetExpTotal = sheetExp.reduce((a, b) => a + b.amount, 0);
   const sheetTotal = sheetDiesel + sheetArla + sheetExpTotal;
+  const sheetKm = sheet && sheet.odometer_end != null && sheet.odometer_start != null && sheet.odometer_end > sheet.odometer_start ? sheet.odometer_end - sheet.odometer_start : null;
+  const sheetCostKm = sheetKm != null && sheetKm > 0 ? sheetTotal / sheetKm : null;
   const sheetPhotos = [...sheetFuel.map((f) => f.photo_data), ...sheetExp.map((e) => e.photo_data)].filter((p): p is string => Boolean(p));
 
   function pickVehicle(vid: string) {
@@ -89,6 +92,7 @@ export default function Trips() {
         starts_at: new Date(form.starts_at).toISOString(), status: 'aguardando_aprovacao', budget_limit: Number(form.budget_limit) || 0,
       };
       s.add('trips', row);
+      notify({ kind: 'trip', title: 'Nova viagem: ' + row.destination, body: 'Aguardando aprovação', link: '/trips' });
       await save('trips', { ...row, company_id: 'local' });
       setForm({ destination: '', purpose: '', vehicle_id: '', trailer_id: '', driver_id: '', starts_at: '', budget_limit: '0' });
       setOk(isMotorista ? 'Viagem solicitada! Acompanhe a aprovação em Meu Painel.' : 'Viagem salva e enviada para o fluxo.');
@@ -122,6 +126,8 @@ export default function Trips() {
       `TOTAL DIESEL;${sheetDiesel}`,
       `TOTAL ARLA;${sheetArla}`,
       `TOTAL DESPESAS;${sheetExpTotal}`,
+      `DISTANCIA KM;${sheetKm ?? 0}`,
+      `R$/KM;${sheetCostKm != null ? sheetCostKm.toFixed(3) : '0'}`,
       `TOTAL GERAL;${sheetTotal}`,
     ];
     download(`planilha-viagem-${sheet.destination.replace(/[^A-Za-z0-9]+/g, '-').slice(0, 40)}.csv`, '﻿' + lines.join('\n'), 'text/csv;charset=utf-8');
@@ -149,6 +155,8 @@ export default function Trips() {
           { Item: 'Status', Valor: sheet.status },
           { Item: 'Orçamento', Valor: sheet.budget_limit },
           { Item: 'Total gasto', Valor: sheetTotal },
+          { Item: 'Distância (km)', Valor: sheetKm ?? 0 },
+          { Item: 'R$/km', Valor: sheetCostKm ?? 0 },
           { Item: 'Saldo', Valor: sheet.budget_limit - sheetTotal },
         ],
       },
@@ -237,6 +245,9 @@ export default function Trips() {
             </table>
           </div>
           <div className="mt-2 text-sm">⛽ Diesel {money(sheetDiesel)} · 🧪 Arla {money(sheetArla)} · 💸 Despesas {money(sheetExpTotal)} · <b>Total {money(sheetTotal)}</b></div>
+          {sheetKm != null && (
+            <div className="mt-2 text-sm">Distância percorrida: <b>{sheetKm.toLocaleString('pt-BR')} km</b> · Custo/km: <b>{sheetCostKm != null ? 'R$ ' + sheetCostKm.toFixed(3).replace('.', ',') : '—'}</b> <span className="text-slate-400">(margem p/ óleo, pneus e revisões)</span></div>
+          )}
           {sheetPhotos.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {sheetPhotos.map((p, i) => (
@@ -304,7 +315,7 @@ export default function Trips() {
                 {!isMotorista && (
                   <td className="flex flex-wrap gap-1">
                     {(['aprovada', 'rejeitada', 'em_andamento', 'concluida', 'cancelada'] as const).map((st) => (
-                      <button key={st} className="btn-ghost px-2 py-1 text-xs" onClick={() => s.update('trips', t.id, { status: st })}>{st}</button>
+                      <button key={st} className="btn-ghost px-2 py-1 text-xs" onClick={() => { s.update('trips', t.id, { status: st }); notify({ kind: 'trip', title: 'Viagem ' + st + ': ' + t.destination, link: '/trips' }); }}>{st}</button>
                     ))}
                   </td>
                 )}

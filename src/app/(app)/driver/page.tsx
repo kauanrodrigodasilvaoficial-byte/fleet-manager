@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useFleet } from '@/lib/store-local';
 import { useSession } from '@/lib/auth';
 import { useSyncStore } from '@/lib/sync';
+import { notify } from '@/lib/notify';
 
 // Painel simplificado do motorista: meu cavalo, minhas viagens, meus gastos e ações rápidas.
 // Gestores que abrirem esta página escolhem qual motorista visualizar.
@@ -12,6 +13,11 @@ export default function DriverHome() {
   const { session } = useSession();
   useEffect(() => s.hydrate(), [s]);
   const [picked, setPicked] = useState('');
+  const [startingId, setStartingId] = useState<string | null>(null);
+  const [odoStart, setOdoStart] = useState('');
+  const [concludingId, setConcludingId] = useState<string | null>(null);
+  const [odoEnd, setOdoEnd] = useState('');
+  const [actErr, setActErr] = useState('');
   const [odo, setOdo] = useState('');
   const save = useSyncStore((x) => x.save);
 
@@ -127,6 +133,7 @@ export default function DriverHome() {
 
       <div className="card">
         <div className="mb-2 font-semibold">Minhas viagens</div>
+        {actErr && <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-2 text-sm text-red-200">⚠️ {actErr}</div>}
         {myTrips.length === 0 && <div className="text-sm text-slate-500">Nenhuma viagem ainda.</div>}
         <ul className="space-y-2">
           {myTrips.slice(0, 8).map((t) => {
@@ -135,11 +142,40 @@ export default function DriverHome() {
               <li key={t.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-white/[0.03] p-2 text-sm">
                 <span className="flex-1">{t.origin ? `${t.origin} → ` : ''}<b>{t.destination}</b> · {new Date(t.starts_at).toLocaleString('pt-BR')}{trailer ? ` · 🚛+${trailer.plate}` : ''}</span>
                 <span className="badge bg-white/10">{t.status}</span>
-                {t.status === 'aprovada' && (
-                  <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => s.update('trips', t.id, { status: 'em_andamento' })}>▶ Iniciar</button>
+                {startingId === t.id && (
+                  <span className="flex items-center gap-1">
+                    <input className="input w-28" placeholder="Km inicial" inputMode="numeric" value={odoStart} onChange={(e) => setOdoStart(e.target.value)} />
+                    <button className="btn-primary px-2 py-1 text-xs" onClick={() => {
+                      const v = Number(odoStart);
+                      if (!v || v <= 0) { setActErr('Informe o hodômetro inicial.'); return; }
+                      s.update('trips', t.id, { status: 'em_andamento', odometer_start: v, starts_at: new Date().toISOString() });
+                      notify({ kind: 'trip', title: 'Viagem iniciada: ' + t.destination, body: 'Hodômetro inicial ' + v.toLocaleString('pt-BR') + ' km', link: '/tracking' });
+                      setStartingId(null); setOdoStart(''); setActErr('');
+                    }}>OK</button>
+                    <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setStartingId(null)}>X</button>
+                  </span>
                 )}
-                {t.status === 'em_andamento' && (
-                  <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => s.update('trips', t.id, { status: 'concluida' })}>⏹ Concluir</button>
+                {concludingId === t.id && (
+                  <span className="flex items-center gap-1">
+                    <input className="input w-28" placeholder="Km final" inputMode="numeric" value={odoEnd} onChange={(e) => setOdoEnd(e.target.value)} />
+                    <button className="btn-ghost px-2 py-1 text-xs" onClick={() => {
+                      const v = Number(odoEnd);
+                      const startKm = t.odometer_start ?? null;
+                      if (!v || v <= 0) { setActErr('Informe o hodômetro final.'); return; }
+                      if (startKm != null && v <= startKm) { setActErr('Km final precisa ser maior que o inicial (' + startKm.toLocaleString('pt-BR') + ' km).'); return; }
+                      s.update('trips', t.id, { status: 'concluida', ends_at: new Date().toISOString(), odometer_end: v });
+                      if (t.vehicle_id) s.update('vehicles', t.vehicle_id, { odometer_km: v, status: 'disponivel' });
+                      notify({ kind: 'trip', title: 'Viagem concluída: ' + t.destination, link: '/trips' });
+                      setConcludingId(null); setOdoEnd(''); setActErr('');
+                    }}>OK</button>
+                    <button className="btn-ghost px-2 py-1 text-xs" onClick={() => setConcludingId(null)}>X</button>
+                  </span>
+                )}
+                {t.status === 'aprovada' && startingId !== t.id && (
+                  <button className="btn-primary px-3 py-1.5 text-xs" onClick={() => { setStartingId(t.id); setOdoStart(''); setActErr(''); }}>▶ Iniciar</button>
+                )}
+                {t.status === 'em_andamento' && concludingId !== t.id && (
+                  <button className="btn-ghost px-3 py-1.5 text-xs" onClick={() => { setConcludingId(t.id); setOdoEnd(''); setActErr(''); }}>⏹ Concluir</button>
                 )}
               </li>
             );

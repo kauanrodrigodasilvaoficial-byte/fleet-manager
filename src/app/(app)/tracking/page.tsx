@@ -4,6 +4,7 @@ import { useFleet, type Trip } from '@/lib/store-local';
 import { useSession } from '@/lib/auth';
 import { ConfirmDelete } from '@/components/ConfirmDelete';
 import { haversineKm, trackDistanceKm, type GeoPoint } from '@/lib/geo';
+import { notify } from '@/lib/notify';
 
 // Rotas fixas entre depósitos: um toque em INICIAR grava a origem pelo GPS,
 // um toque em CONCLUIR grava o destino. Sem digitar endereços.
@@ -78,6 +79,8 @@ export default function Tracking() {
     setOk('');
     if (!qDest) { setErr('Escolha o depósito de destino.'); return; }
     if (!effDriverId) { setErr('Escolha o motorista.'); return; }
+    const odo = Number(odoStart);
+    if (!odo || odo <= 0) { setErr('Informe o hodômetro inicial para iniciar.'); return; }
     setBusy(true);
     try {
       const pos = await gpsOnce();
@@ -92,6 +95,7 @@ export default function Tracking() {
         driver_id: effDriverId,
         starts_at: new Date().toISOString(),
         status: 'em_andamento',
+        odometer_start: odo,
         budget_limit: 0,
         origin: origin.name,
         origin_lat: pos.lat,
@@ -99,6 +103,7 @@ export default function Tracking() {
         dest_lat: dest?.lat ?? null,
         dest_lng: dest?.lng ?? null,
       });
+      notify({ kind: 'trip', title: 'Viagem iniciada: ' + (dest?.name ?? ''), body: 'Origem: ' + origin.name + ' · Hodômetro inicial ' + odo.toLocaleString('pt-BR') + ' km', link: '/tracking' });
       setQDest('');
       setQTrailer('');
       setOk(`Viagem iniciada em ${origin.name}. Boa rota!`);
@@ -112,6 +117,7 @@ export default function Tracking() {
   // ---- Conclusão com hodômetro ----
   const [concluding, setConcluding] = useState<string | null>(null);
   const [odoEnd, setOdoEnd] = useState('');
+  const [odoStart, setOdoStart] = useState('');
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
 
@@ -119,6 +125,7 @@ export default function Tracking() {
     setErr('');
     setOk('');
     const odo = Number(odoEnd);
+    if (t.odometer_start && odo <= t.odometer_start) { setErr('Hodômetro final precisa ser maior que o inicial (' + t.odometer_start.toLocaleString('pt-BR') + ' km).'); return; }
     if (!odo || odo <= 0) { setErr('Informe o hodômetro final.'); return; }
     setBusy(true);
     try {
@@ -128,6 +135,7 @@ export default function Tracking() {
       if (t.vehicle_id) {
         s.update('vehicles', t.vehicle_id, { odometer_km: odo, status: 'disponivel' });
       }
+      notify({ kind: 'trip', title: 'Viagem concluída em ' + dest.name, body: 'Hodômetro final ' + odo.toLocaleString('pt-BR') + ' km', link: '/trips' });
       setConcluding(null);
       setOdoEnd('');
       setOk(`Viagem concluída em ${dest.name}. Hodômetro atualizado.`);
@@ -187,6 +195,8 @@ export default function Tracking() {
             <option value="">Carreta (varia por viagem)</option>
             {carretas.map((v) => <option key={v.id} value={v.id}>{v.plate} — {v.model}</option>)}
           </select>
+          <input className="input" placeholder="Hodômetro inicial (obrigatório)" inputMode="numeric" value={odoStart} onChange={(e) => setOdoStart(e.target.value)} />
+          <input className="input" placeholder="Hodômetro inicial (obrigatório)" inputMode="numeric" value={odoStart} onChange={(e) => setOdoStart(e.target.value)} />
           <button className="btn-primary w-full" disabled={busy} onClick={quickStart}>
             {busy ? 'Localizando…' : '▶ Iniciar — origem pelo GPS'}
           </button>
